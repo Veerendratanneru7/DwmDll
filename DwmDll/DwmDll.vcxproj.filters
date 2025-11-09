@@ -1,0 +1,125 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="源文件">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="资源文件">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Draw">
+      <UniqueIdentifier>{e66b99a1-2cac-44da-a866-41b24931c800}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="其他">
+      <UniqueIdentifier>{e5675b58-7a3c-4fa5-8095-27b7323eec46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Draw\DWM">
+      <UniqueIdentifier>{7d30e45a-ae37-4d66-9187-b6186ecc866b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Draw\dx11">
+      <UniqueIdentifier>{e90a0277-3f4c-4ebe-a54c-0e5c50c74c15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Draw\dx10">
+      <UniqueIdentifier>{4ed8f57c-c054-46d6-a71f-a40f8d6dade0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Draw\IMGUI">
+      <UniqueIdentifier>{646176a3-6a74-46f2-b2ee-6a37f23a59de}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="E">
+      <UniqueIdentifier>{09b6cdde-b78b-41e3-bd80-9a6bc0aaabe7}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="dllmain.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="imgui\imgui.cpp">
+      <Filter>Draw\IMGUI</Filter>
+    </ClCompile>
+    <ClCompile Include="imgui\imgui_draw.cpp">
+      <Filter>Draw\IMGUI</Filter>
+    </ClCompile>
+    <ClCompile Include="imgui\imgui_tables.cpp">
+      <Filter>Draw\IMGUI</Filter>
+    </ClCompile>
+    <ClCompile Include="imgui\imgui_widgets.cpp">
+      <Filter>Draw\IMGUI</Filter>
+    </ClCompile>
+    <ClCompile Include="draw\draw.cpp">
+      <Filter>Draw</Filter>
+    </ClCompile>
+    <ClCompile Include="imgui\direct11\imgui_impl_dx11.cpp">
+      <Filter>Draw\dx11</Filter>
+    </ClCompile>
+    <ClCompile Include="imgui\direct10\imgui_impl_dx10.cpp">
+      <Filter>Draw\dx10</Filter>
+    </ClCompile>
+    <ClCompile Include="Dwm\dx10.cpp">
+      <Filter>Draw\DWM</Filter>
+    </ClCompile>
+    <ClCompile Include="Dwm\dx11.cpp">
+      <Filter>Draw\DWM</Filter>
+    </ClCompile>
+    <ClCompile Include="vehHook.cpp">
+      <Filter>其他</Filter>
+    </ClCompile>
+    <ClCompile Include="ldasm.cpp">
+      <Filter>其他</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="imgui\imconfig.h">
+      <Filter>Draw\IMGUI</Filter>
+    </ClInclude>
+    <ClInclude Include="imgui\imgui.h">
+      <Filter>Draw\IMGUI</Filter>
+    </ClInclude>
+    <ClInclude Include="imgui\imgui_internal.h">
+      <Filter>Draw\IMGUI</Filter>
+    </ClInclude>
+    <ClInclude Include="imgui\imgui_pixel_shader.h">
+      <Filter>Draw\IMGUI</Filter>
+    </ClInclude>
+    <ClInclude Include="imgui\imgui_vertex_shader.h">
+      <Filter>Draw\IMGUI</Filter>
+    </ClInclude>
+    <ClInclude Include="imgui\imstb_rectpack.h">
+      <Filter>Draw\IMGUI</Filter>
+    </ClInclude>
+    <ClInclude Include="imgui\imstb_textedit.h">
+      <Filter>Draw\IMGUI</Filter>
+    </ClInclude>
+    <ClInclude Include="imgui\imstb_truetype.h">
+      <Filter>Draw\IMGUI</Filter>
+    </ClInclude>
+    <ClInclude Include="xorstr.hpp">
+      <Filter>其他</Filter>
+    </ClInclude>
+    <ClInclude Include="draw\draw.h">
+      <Filter>Draw</Filter>
+    </ClInclude>
+    <ClInclude Include="imgui\direct11\imgui_impl_dx11.h">
+      <Filter>Draw\dx11</Filter>
+    </ClInclude>
+    <ClInclude Include="imgui\direct10\imgui_impl_dx10.h">
+      <Filter>Draw\dx10</Filter>
+    </ClInclude>
+    <ClInclude Include="Dwm\dwm.h">
+      <Filter>Draw\DWM</Filter>
+    </ClInclude>
+    <ClInclude Include="HttpRequestpost.h">
+      <Filter>E</Filter>
+    </ClInclude>
+    <ClInclude Include="base64.h">
+      <Filter>E</Filter>
+    </ClInclude>
+    <ClInclude Include="vehHook.h">
+      <Filter>其他</Filter>
+    </ClInclude>
+    <ClInclude Include="ldasm.h">
+      <Filter>其他</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
