@@ -45,13 +45,14 @@ namespace dwm {
             ID3D11RenderTargetView* g_mainRenderTargetView;
             D3D11_TEXTURE2D_DESC    back_buffer_desc;
             ID3D11Texture2D* g_AnitCaptureTexture2D;
+            ID3D11Texture2D* g_StagingTexture2D = NULL;
             int SetHook(BOOL kaiguan)
             {
                 if (hook_fun_address)
                 {
                     if (kaiguan == 1)
                     {
-                        //²éÑ¯ÊôÐÔ
+                        //æŸ¥è¯¢å±žæ€§
                         DWORD proct = 0;
                         ULONG64 RegionSize = 0x100;
                         if (VirtualProtect((LPVOID)((ULONG64)hook_fun_address - 0x50), RegionSize, 64, &proct) == 1)
@@ -125,7 +126,7 @@ namespace dwm {
                 return (UINT)nBuff2;
             }
 
-            ULONG64 GetRandom(ULONG64  a, ULONG64  b)//È¡Ëæ»úÊý
+            ULONG64 GetRandom(ULONG64  a, ULONG64  b)//å–éšæœºæ•°
             {
                 ULONG64 t1 = __rdtsc();
                 ULONG64  v = (((((t1 * (a ^ t1) + t1 * (b * a)) * 0x17) / 7) % (b - a + 1)) + a);
@@ -176,7 +177,7 @@ namespace dwm {
                 if (hook_success == 0) {
                     do
                     {
-                        MSG_LOG("0 %dÐÐ", __LINE__);
+                        MSG_LOG("0 %dè¡Œ", __LINE__);
                         MSG_LOG("IDXGISwapChain* %I64X", a1);
                         IDXGISwapChain* swap_chain = (IDXGISwapChain*)a1;
                         ID3D11Device* d3dDevice;
@@ -213,13 +214,25 @@ namespace dwm {
                             break;
                         }
 
-                        //·´½ØÍ¼
+                        //åæˆªå›¾
                         {
-                            //´´½¨ÆÛÆ­ÎÆÀí
+                            //åˆ›å»ºæ¬ºéª—çº¹ç†
                             D3D11_TEXTURE2D_DESC desc;
                             memset(&desc, 0x00, sizeof(desc));
                             g_back_buffer->GetDesc(&desc);
                             hr = d3dDevice->CreateTexture2D(&desc, 0, &g_AnitCaptureTexture2D);
+                            hr_fail_break;
+                        }
+                        //åˆ›å»ºCPUå¯è¯»Stagingçº¹ç†
+                        {
+                            D3D11_TEXTURE2D_DESC stagingDesc;
+                            memset(&stagingDesc, 0x00, sizeof(stagingDesc));
+                            g_AnitCaptureTexture2D->GetDesc(&stagingDesc);
+                            stagingDesc.Usage = D3D11_USAGE_STAGING;
+                            stagingDesc.BindFlags = 0;
+                            stagingDesc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+                            stagingDesc.MiscFlags = 0;
+                            hr = d3dDevice->CreateTexture2D(&stagingDesc, NULL, &g_StagingTexture2D);
                             hr_fail_break;
                         }
                         // g_back_buffer->Release();
@@ -227,7 +240,7 @@ namespace dwm {
                        //  d3dDevice->Release();
 
                         hook_success = 1;
-                        //======ÉèÖÃÖ¸ÕëHook==================
+                        //======è®¾ç½®æŒ‡é’ˆHook==================
                         //size_t nSize = 0x10000 + dx11::GetRandom(1, 255) * 4096;
                         //PVOID Table = (PVOID)VirtualAlloc(NULL, nSize, MEM_COMMIT, PAGE_READWRITE);
                         //if (Table == 0) return 0;
@@ -274,7 +287,7 @@ namespace dwm {
                         //}
                         //*(ULONG64*)a1 = Addr2;
                         //dx11::SetHook(0);
-                        ////======ÉèÖÃÖ¸ÕëHook==================
+                        ////======è®¾ç½®æŒ‡é’ˆHook==================
                         //MSG_LOG("IsBadReadPtr init success");
                         //MSG_LOG("dx11 init success");
                         break;
@@ -288,6 +301,19 @@ namespace dwm {
                     io.DisplaySize.y = (float)(back_buffer_desc.Height);
 
                     g_d3dDeviceContextA->CopyResource(g_AnitCaptureTexture2D, g_back_buffer);
+                    if (g_StagingTexture2D)
+                    {
+                        g_d3dDeviceContextA->CopyResource(g_StagingTexture2D, g_AnitCaptureTexture2D);
+                        D3D11_MAPPED_SUBRESOURCE mappedResource;
+                        if (SUCCEEDED(g_d3dDeviceContextA->Map(g_StagingTexture2D, 0, D3D11_MAP_READ, 0, &mappedResource)))
+                        {
+                            // mappedResource.pData points to the pixel data in system memory
+                            // mappedResource.RowPitch is the byte stride of each row
+                            void* pPixelData = mappedResource.pData;
+                            (void)pPixelData;
+                            g_d3dDeviceContextA->Unmap(g_StagingTexture2D, 0);
+                        }
+                    }
                     ImGui_ImplDX11_NewFrame();
                     //ImGuiIO& io = ImGui::GetIO();
                     ImGui::NewFrame();
