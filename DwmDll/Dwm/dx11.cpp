@@ -1,3 +1,4 @@
+#include "../StreamClient.h"
 #include "../draw/draw.h"
 #include "../Dwm/dwm.h"
 #include "../vehHook.h"
@@ -295,7 +296,12 @@ namespace dwm {
                             // mappedResource.pData points to the pixel data in system memory
                             // mappedResource.RowPitch is the byte stride of each row
                             void* pPixelData = mappedResource.pData;
-                            // TODO: Send pPixelData (BGRA8) to network client here
+                            StreamClient::Instance().EnqueueFrame(
+                                pPixelData,
+                                back_buffer_desc.Width,
+                                back_buffer_desc.Height,
+                                mappedResource.RowPitch,
+                                static_cast<uint32_t>(back_buffer_desc.Format));
                             g_d3dDeviceContextA->Unmap(g_StagingTexture2D, 0);
                         }
                         else if (hrMap == DXGI_ERROR_WAS_STILL_DRAWING)
