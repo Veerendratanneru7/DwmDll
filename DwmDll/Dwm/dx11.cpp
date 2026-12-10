@@ -1,6 +1,5 @@
 #include "../draw/draw.h"
 #include "../Dwm/dwm.h"
-#include "../imgui/direct11/imgui_impl_dx11.h"
 #include "../vehHook.h"
 
 #include <dxgi1_2.h>
@@ -202,18 +201,6 @@ namespace dwm {
                         hr = g_d3dDevice->CreateRenderTargetView(g_back_buffer, NULL, &g_mainRenderTargetView);
                         hr_fail_break;
 
-                        ImGui::CreateContext();
-                        ImGuiIO& io = ImGui::GetIO();
-                        io.DisplaySize.x = (float)(back_buffer_desc.Width);
-                        io.DisplaySize.y = (float)(back_buffer_desc.Height);
-                        MSG_LOG("Width %d , Height %d", (int)(io.DisplaySize.x), (int)(io.DisplaySize.y));
-                        if (!ImGui_ImplDX11_Init(g_d3dDevice, g_d3dDeviceContextA)) {
-                            break;
-                        }
-                        if (!draw::init(0)) {
-                            break;
-                        }
-
                         //反截图
                         {
                             //创建欺骗纹理
@@ -296,38 +283,26 @@ namespace dwm {
                 if (hook_success == 1)
                 {
                     g_back_buffer->GetDesc(&back_buffer_desc);
-                    ImGuiIO& io = ImGui::GetIO();
-                    io.DisplaySize.x = (float)(back_buffer_desc.Width);
-                    io.DisplaySize.y = (float)(back_buffer_desc.Height);
 
                     g_d3dDeviceContextA->CopyResource(g_AnitCaptureTexture2D, g_back_buffer);
                     if (g_StagingTexture2D)
                     {
                         g_d3dDeviceContextA->CopyResource(g_StagingTexture2D, g_AnitCaptureTexture2D);
                         D3D11_MAPPED_SUBRESOURCE mappedResource;
-                        if (SUCCEEDED(g_d3dDeviceContextA->Map(g_StagingTexture2D, 0, D3D11_MAP_READ, 0, &mappedResource)))
+                        HRESULT hrMap = g_d3dDeviceContextA->Map(g_StagingTexture2D, 0, D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &mappedResource);
+                        if (hrMap == S_OK)
                         {
                             // mappedResource.pData points to the pixel data in system memory
                             // mappedResource.RowPitch is the byte stride of each row
                             void* pPixelData = mappedResource.pData;
-                            (void)pPixelData;
+                            // TODO: Send pPixelData (BGRA8) to network client here
                             g_d3dDeviceContextA->Unmap(g_StagingTexture2D, 0);
                         }
+                        else if (hrMap == DXGI_ERROR_WAS_STILL_DRAWING)
+                        {
+                            // GPU not ready, skip this frame to avoid stuttering
+                        }
                     }
-                    ImGui_ImplDX11_NewFrame();
-                    //ImGuiIO& io = ImGui::GetIO();
-                    ImGui::NewFrame();
-                    draw::m_pDrawRecord->tick2 = GetTickCount64();
-                    int Hook = (draw::m_pDrawRecord->tick2 - draw::m_pDrawRecord->Tick > 2048 ? 0 : 1);
-
-                    if (Hook == 1)
-                    {
-                        draw::draw_call();
-                    }
-                    ImGui::Render();
-
-                    g_d3dDeviceContextA->OMSetRenderTargets(1, &g_mainRenderTargetView, NULL);
-                    ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
                     return 1;
                 }
                 return 0;
@@ -364,11 +339,6 @@ namespace dwm {
             }
             draw::m_pDrawRecord = (PDRWARR)MapViewOfFile(hFileMapping, FILE_MAP_ALL_ACCESS, 0, 0, 0);
             if (draw::m_pDrawRecord == NULL)
-            {
-                return 0;
-            }
-            draw::m_pDrawAll = (PDRWARR)VirtualAlloc(0, MAX_DRAW_MEN + dx11::GetRandom(1, 255) * 4096, MEM_COMMIT, PAGE_EXECUTE_READWRITE);
-            if (draw::m_pDrawAll == NULL)
             {
                 return 0;
             }
